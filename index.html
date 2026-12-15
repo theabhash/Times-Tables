@@ -141,6 +141,19 @@ h2{font-size:25px;line-height:1.15;margin:24px 0 10px}
 .fg .sel{outline:3px solid var(--ink);outline-offset:-1px}
 .fpick{text-align:center;min-height:60px}
 /* confetti */
+.ice{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:3px solid #e85d9a;border-radius:22px;padding:14px;background:linear-gradient(135deg,#fff0f6,#fff8e1);min-height:96px}
+.ice .e{font-size:54px;line-height:1}
+.ice b{display:block;font-size:23px;line-height:1.1}
+.ice span{color:var(--soft);font-size:16px;line-height:1.25;display:block}
+.ice.lock{border-style:dashed;border-color:#c5cde0;background:#fff;filter:grayscale(.6)}
+.rules{background:#fff;border:3px solid #e85d9a;border-radius:22px;padding:14px 18px;font-size:20px}
+.rules li{margin:4px 0}
+.ticket{background:linear-gradient(135deg,#ffe3ef,#fff6d6);border:4px dashed #e85d9a;border-radius:26px;padding:18px;text-align:center;margin-top:10px}
+.ticket .cone{font-size:110px;line-height:1.1;animation:pop .6s both}
+.ticket h2{margin:4px 0;font-size:34px;color:#c2186b}
+.ticket p{margin:6px 0;font-size:19px}
+.oops{text-align:left;background:#fff;border-radius:18px;padding:10px 14px;margin-top:10px;border:2px solid var(--line)}
+.oops div{font-size:22px;font-weight:700}
 .cf{position:fixed;top:-40px;font-size:28px;pointer-events:none;animation:fall linear forwards;z-index:20}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -200,6 +213,7 @@ function home(){
    <button class="gc" style="--c:#ef8a17" onclick="startMissing()"><span class="e">🕵️</span><div><b>Missing number</b><span>4 × ? = 12</span><div class="sc">${stars(S.games.missing||0)}</div></div></button>
    <button class="gc" style="--c:#12a4a0" onclick="startMatch()"><span class="e">🧩</span><div><b>Match it</b><span>Find the pairs</span><div class="sc">${stars(S.games.match||0)}</div></div></button>
    <button class="gc" style="--c:#d6455b" onclick="startRace()"><span class="e">⏱️</span><div><b>Beat the clock</b><span>Best: ${S.best} in 1 minute</span><div class="sc">${stars(S.games.race||0)}</div></div></button></div>`;
+  h+=iceCard();
   let kn=0;for(let a=1;a<=S.max;a++)for(let b=1;b<=S.max;b++)if(known(a,b))kn++;
   h+=`<h2>My facts</h2><button class="fbtn" onclick="factsGrid()"><span class="e">🌈</span><div><b>Facts I know</b><span>${kn} of ${S.max*S.max} coloured in</span></div></button>`;
   h+=`<div class="note"><div>Tables up to: <span class="seg"><button class="${S.max===10?'on':''}" onclick="setMax(10)">10</button><button class="${S.max===12?'on':''}" onclick="setMax(12)">12</button></span>
@@ -274,11 +288,11 @@ let M=null;
 function startMatch(){const pool=[];openTables().forEach(t=>{for(let n=2;n<=S.max;n++)pool.push([n,t])});const used=new Set(),pairs=[];
   for(const [a,b] of shuffle(pool)){if(pairs.length>=5)break;if(used.has(a*b))continue;used.add(a*b);pairs.push({a,b,p:a*b})}
   M={pairs,left:shuffle(pairs.map((_,i)=>i)),right:shuffle(pairs.map((_,i)=>i)),sel:null,done:new Set(),miss:0};Q={c:'#12a4a0'};drawMatch()}
-function drawMatch(){show(`<main class="wrap" style="--c:#12a4a0"><div class="bar"><button class="back" onclick="home()" aria-label="Back">‹</button><h3>Match it</h3></div><p class="sub" style="margin:0 0 10px">Tap a sum, then tap its answer.</p>
+function drawMatch(){show(`<main class="wrap" style="--c:#12a4a0"><div class="bar"><button class="back" onclick="home()" aria-label="Back">‹</button><h3>Match it</h3></div><p class="sub" style="margin:0 0 10px">Tap a times question, then tap its answer.</p>
   <div class="mgrid"><div class="mcol">${M.left.map(i=>`<button class="mc ${M.done.has(i)?'done':''} ${M.sel===i?'sel':''}" ${M.done.has(i)?'disabled':''} onclick="mL(${i})">${M.pairs[i].a} × ${M.pairs[i].b}</button>`).join('')}</div>
   <div class="mcol">${M.right.map(i=>`<button class="mc ${M.done.has(i)?'done':''}" id="r${i}" ${M.done.has(i)?'disabled':''} onclick="mR(${i})">${M.pairs[i].p}</button>`).join('')}</div></div><div id="fb"></div></main>`)}
 function mL(i){M.sel=i;drawMatch()}
-function mR(i){if(M.sel===null){$('#fb').innerHTML='<div class="fb help"><div class="t">First tap a sum on the left.</div></div>';return}
+function mR(i){if(M.sel===null){$('#fb').innerHTML='<div class="fb help"><div class="t">First tap a times question on the left.</div></div>';return}
   const s=M.pairs[M.sel];if(i===M.sel){M.done.add(i);M.sel=null;ding();bump(s.a,s.b,1);save();if(M.done.size===M.pairs.length){const st=M.miss===0?3:M.miss<=2?2:1;S.games.match=Math.max(S.games.match||0,st);save();return setTimeout(()=>result(st,M.miss?`All matched with ${M.miss} oops${M.miss>1?'es':''}`:'All matched, no mistakes!','','startMatch()','home()'),400)}drawMatch()}
   else{M.miss++;boop();const el=$('#r'+i);el.classList.add('shake');$('#fb').innerHTML=`<div class="fb help"><div class="t">Not that one. ${s.a} × ${s.b} is ${groupWord(s.a,s.b)}:</div>${dots(s.a,s.b,'#12a4a0')}</div>`}}
 
@@ -301,11 +315,54 @@ function rk(n){if(R.wait||R.left<=0)return;const [a,b]=R.q;
 function raceDone(){const st=R.score>=20?3:R.score>=10?2:1;const nb=R.score>S.best;if(nb)S.best=R.score;S.games.race=Math.max(S.games.race||0,st);save();
   result(st,`You got ${R.score} in one minute!`,nb&&R.score?'<p><b>🏆 New best!</b></p>':`<p>Best: ${S.best}</p>`,'startRace()','home()')}
 
+/* ---------- ICE-CREAM CHALLENGE (after the 1s, 3s and 4s) ---------- */
+const ICE_T=[1,3,4], ICE_N=20, ICE_SECS=180;
+let I=null;
+function iceOpen(){return ICE_T.every(t=>(S.stars[t]||0)>=1)}
+function iceWins(){return S.ice||[]}
+function iceCard(){
+  if(!iceOpen()){const left=ICE_T.filter(t=>!(S.stars[t]>=1));return `<h2>Ice-cream challenge</h2><button class="ice lock" onclick="alert('Finish the ${and(left)} first, then you can try for an ice cream!')"><span class="e">🍦</span><div><b>🔒 Ice-cream challenge</b><span>Finish the 1s, 3s and 4s to open it.${left.length<3?` Still to do: ${and(left)}.`:''}</span></div></button>`}
+  const w=iceWins();return `<h2>Ice-cream challenge</h2><button class="ice" onclick="iceIntro()"><span class="e">🍦</span><div><b>Win an ice cream!</b><span>${ICE_N} times questions from the 3s and 4s in ${ICE_SECS/60} minutes.</span><span>${w.length?`Ice creams won: ${'🍦'.repeat(Math.min(w.length,10))}${w.length>10?' ×'+w.length:''}`:'Get them all right to win!'}</span></div></button>`}
+function iceIntro(){show(`<main class="wrap" style="--c:#e85d9a"><div class="bar"><button class="back" onclick="home()" aria-label="Back">‹</button><h3>Ice-cream challenge</h3></div>
+  <div class="ticket" style="border-style:solid"><div class="cone" style="font-size:80px">🍦</div><p style="font-size:22px"><b>Can you win an ice cream?</b></p></div>
+  <ul class="rules"><li>${ICE_N} times questions from the <b>3s and 4s</b></li><li>Type the answer and tap <b>OK</b></li><li>You have <b>${ICE_SECS/60} minutes</b></li><li>Get <b>all ${ICE_N} right</b> to win! 🍦</li></ul>
+  <button class="btn" onclick="startIce()">I’m ready! Go!</button></main>`)}
+function startIce(){const pick=(t,k)=>shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,k).map(n=>[n,t]);
+  const qs=shuffle([...pick(3,10),...pick(4,10)]);clearInterval(I&&I.iv);
+  I={qs,i:0,typed:'',wrong:[],left:ICE_SECS,t0:Date.now(),wait:false,over:false};Q={c:'#e85d9a'};drawIce();
+  I.iv=setInterval(()=>{I.left--;const b=$('#tm');if(b)b.style.width=(I.left/ICE_SECS*100)+'%';const l=$('#tl');if(l)l.textContent=fmt(I.left);if(I.left<=0)iceDone()},1000)}
+function fmt(s){s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function drawIce(msg){const [a,b]=I.qs[I.i];let k='';[1,2,3,4,5,6,7,8,9].forEach(n=>k+=`<button class="key" onclick="ik(${n})">${n}</button>`);
+  show(`<main class="wrap" style="--c:#e85d9a"><div class="bar"><button class="back" onclick="if(confirm('Stop the ice-cream challenge?')){clearInterval(I.iv);home()}" aria-label="Back">‹</button><h3>Ice-cream challenge</h3></div>
+  <div class="timer"><i id="tm" style="width:${I.left/ICE_SECS*100}%"></i></div><div class="score"><span>🍦 Question ${I.i+1} of ${I.qs.length}</span><span id="tl">${fmt(I.left)}</span></div>
+  <div class="qcard"><div class="q" style="font-size:clamp(40px,12vw,64px)">${a} × ${b} =</div><div class="ans" id="an">${I.typed||'&nbsp;'}</div></div>
+  <div id="fb">${msg||''}</div><div class="keys">${k}<button class="key" onclick="ik(-1)" aria-label="Delete">⌫</button><button class="key" onclick="ik(0)">0</button><button class="key go" onclick="ik(-2)">OK</button></div></main>`)}
+function ik(n){if(I.wait||I.over)return;const [a,b]=I.qs[I.i];
+  if(n>=0){if(I.typed.length<3)I.typed+=n;$('#an').innerHTML=I.typed;return}
+  if(n===-1){I.typed=I.typed.slice(0,-1);$('#an').innerHTML=I.typed||'&nbsp;';return}
+  if(!I.typed)return;
+  const ok=+I.typed===a*b;bump(a,b,ok?1:-1);save();
+  const next=()=>{I.i++;I.typed='';I.wait=false;if(I.i>=I.qs.length)iceDone();else drawIce()};
+  if(ok){ding();next()}
+  else{boop();I.wrong.push([a,b]);I.wait=true;drawIce(`<div class="fb help" style="padding:8px"><div class="eq" style="font-size:34px">${a} × ${b} = ${a*b}</div></div>`);setTimeout(()=>{if(!I.over)next()},1500)}}
+function iceDone(){if(I.over)return;I.over=true;clearInterval(I.iv);
+  const secs=Math.round((Date.now()-I.t0)/1000),done=I.i,right=done-I.wrong.length,win=done===I.qs.length&&!I.wrong.length&&secs<=ICE_SECS+1;
+  if(win){S.ice=iceWins().concat([{d:new Date().toISOString(),s:secs}]);save();fanfare();confetti();setTimeout(confetti,900);
+    const now=new Date();
+    show(`<main class="wrap"><div class="ticket"><div class="cone">🍦</div><h2>You won an ice cream!</h2><p><b>All ${I.qs.length} right</b> in ${fmt(secs)}!</p>
+    <p style="font-size:22px">Show this to Mum or Dad 😊</p><p style="color:var(--soft);font-size:16px">${now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}, ${now.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}<br>Ice cream number ${S.ice.length}</p></div>
+    <button class="btn alt" onclick="home()">🏠 Home</button></main>`);return}
+  boop();
+  const why=I.left<=0&&done<I.qs.length?`The time ran out.${done?` You got ${right} of ${done} right before it did.`:''}`:`You got ${right} of ${I.qs.length} right.`;
+  const oops=I.wrong.length?`<div class="oops"><p style="margin:0 0 4px">Let’s remember these:</p>${I.wrong.map(([a,b])=>`<div>${a} × ${b} = ${a*b}</div>`).join('')}</div>`:'';
+  show(`<main class="wrap" style="--c:#e85d9a"><div class="res"><div style="font-size:70px">💪🍦</div><h2>So close!</h2><p>${why}</p><p>Practise a little more and try again. You can do it!</p>${oops}
+  <button class="btn" onclick="iceIntro()">Try again</button><button class="btn alt" onclick="home()">🏠 Home</button></div></main>`)}
+
 /* ---------- FACTS GRID ---------- */
 function factsGrid(sa,sb){const m=S.max;let h='<div class="h">×</div>';for(let b=1;b<=m;b++)h+=`<div class="h">${b}</div>`;let kn=0;
   for(let a=1;a<=m;a++){h+=`<div class="h">${a}</div>`;for(let b=1;b<=m;b++){const k=known(a,b);if(k)kn++;h+=`<button class="${k?'k':''} ${a===sa&&b===sb?'sel':''}" style="--c:${COL[Math.max(a,b)]}" onclick="factsGrid(${a},${b})" aria-label="${a} times ${b}">${k?a*b:''}</button>`}}
-  const pick=sa?`<div class="leq" style="font-size:40px">${sa} × ${sb} = <span class="a" style="color:${COL[Math.max(sa,sb)]}">${sa*sb}</span></div><div class="qsay">${known(sa,sb)?'You know this one! ⭐':'Not coloured yet. Practise to fill it in!'}</div>`:'<div class="qsay">Tap a square to see the sum.</div>';
-  show(`<main class="wrap"><div class="bar"><button class="back" onclick="home()" aria-label="Back">‹</button><h3>Facts I know</h3></div><p class="sub" style="margin:0">${kn} of ${m*m} coloured in. Get a sum right first time to colour it in.</p>
+  const pick=sa?`<div class="leq" style="font-size:40px">${sa} × ${sb} = <span class="a" style="color:${COL[Math.max(sa,sb)]}">${sa*sb}</span></div><div class="qsay">${known(sa,sb)?'You know this one! ⭐':'Not coloured yet. Practise to fill it in!'}</div>`:'<div class="qsay">Tap a square to see the times fact.</div>';
+  show(`<main class="wrap"><div class="bar"><button class="back" onclick="home()" aria-label="Back">‹</button><h3>Facts I know</h3></div><p class="sub" style="margin:0">${kn} of ${m*m} coloured in. Get one right first time to colour it in.</p>
   <div class="fg" style="--m:${m+1}">${h}</div><div class="fpick">${pick}</div></main>`)}
 
 home();
