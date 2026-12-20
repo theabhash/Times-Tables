@@ -161,6 +161,8 @@ h2{font-size:25px;line-height:1.15;margin:24px 0 10px}
 </head>
 <body>
 <div id="app"></div>
+<script src="think.js"></script>
+<script src="think-data.js"></script>
 <script>
 const KEY='times-tables-v1';
 const COL={1:'#7a8399',2:'#e4572e',3:'#ef8a17',4:'#c99a00',5:'#3aa655',6:'#12a4a0',7:'#1f8fd6',8:'#3d5bd9',9:'#7b4fd6',10:'#c2409e',11:'#d6455b',12:'#7a5a3a'};
@@ -214,6 +216,7 @@ function home(){
    <button class="gc" style="--c:#12a4a0" onclick="startMatch()"><span class="e">🧩</span><div><b>Match it</b><span>Find the pairs</span><div class="sc">${stars(S.games.match||0)}</div></div></button>
    <button class="gc" style="--c:#d6455b" onclick="startRace()"><span class="e">⏱️</span><div><b>Beat the clock</b><span>Best: ${S.best} in 1 minute</span><div class="sc">${stars(S.games.race||0)}</div></div></button></div>`;
   h+=iceCard();
+  if(window.thinkCards)h+=thinkCards();
   let kn=0;for(let a=1;a<=S.max;a++)for(let b=1;b<=S.max;b++)if(known(a,b))kn++;
   h+=`<h2>My facts</h2><button class="fbtn" onclick="factsGrid()"><span class="e">🌈</span><div><b>Facts I know</b><span>${kn} of ${S.max*S.max} coloured in</span></div></button>`;
   h+=`<div class="note"><div>Tables up to: <span class="seg"><button class="${S.max===10?'on':''}" onclick="setMax(10)">10</button><button class="${S.max===12?'on':''}" onclick="setMax(12)">12</button></span>
@@ -225,7 +228,7 @@ function and(a){return a.length===1?a[0]+'s':a.slice(0,-1).map(x=>x+'s').join(',
 function lockedMsg(k){alert('Finish the '+and(tiers()[k-1])+' first, then this one opens!')}
 function setMax(m){S.max=m;save();home()}
 function setSound(v){S.sound=v;save();home()}
-function resetAll(){if(confirm('Start again from zero? All stars and facts will be cleared.')){S=fresh();save();home()}}
+function resetAll(){if(confirm('Start again from zero? All stars, facts, badges and written answers will be cleared.')){S=fresh();save();if(window.TH)TH.reset();home()}}
 
 /* ---------- TABLE MENU ---------- */
 function tableMenu(t){const c=COL[t],kn=tableKnown(t);
