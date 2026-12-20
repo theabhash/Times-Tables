@@ -155,16 +155,16 @@ const STARTS=['First I','Then I','I knew that','So the answer is'];
 function rExplain(eq){const p=curP();
  show(page(head(p.title,'TH.rList()')+`<div class="th-ok">🎉 Yes! The answer is ${ansHtml(p)}.${eq?'<br><small>You wrote it a different way, which is fine too!</small>':''}</div>
  <div class="th-q th-small"><span class="th-who">${p.e}</span>${p.q}</div>
- <div class="th-card2"><h4>✏️ How did you work it out?</h4><p>Write the steps you used. There is no wrong way to explain!</p>
+ <div class="th-card2"><h4>✏️ How did you work it out?</h4><p>Want to write the steps you used? There is no wrong way to explain. You can skip this too.</p>
  <div class="th-chips">${STARTS.map(x=>`<button class="th-chip" onclick="TH.start('${x}')">${x}…</button>`).join('')}</div>
  <textarea id="th-mine" class="th-ta" rows="5" placeholder="First I…"></textarea><div id="th-msg" class="th-msg"></div>
- <button class="btn" onclick="TH.saveMine()">Save my thinking ➜</button></div>`))}
+ <button class="btn" onclick="TH.saveMine()">Save my thinking ➜</button>
+ <button class="btn alt" onclick="TH.saveMine(1)">Skip ➜</button></div>`))}
 function start(x){const t=$('th-mine');if(!t)return;t.value+=(t.value&&!/\n$/.test(t.value)?'\n':'')+x+' ';t.focus();t.setSelectionRange(t.value.length,t.value.length)}
-function saveMine(){const p=curP(),t=$('th-mine').value.trim();
- if(t.split(/\s+/).filter(Boolean).length<3)return msg('Write a little more. Tell me at least one step you did.','info');
- data().r[p.id].mine=t;save();rCompare()}
+function saveMine(skip){const p=curP(),t=skip?'':$('th-mine').value.trim();
+ if(t){data().r[p.id].mine=t;save()}rCompare()}
 function rCompare(){const p=curP(),s=data().r[p.id];
- show(page(head(p.title,'TH.rList()')+`<div class="th-card2 mine"><h4>🧒 Your way</h4><p class="th-pre">${esc(s.mine)}</p></div>
+ show(page(head(p.title,'TH.rList()')+`${s.mine?`<div class="th-card2 mine"><h4>🧒 Your way</h4><p class="th-pre">${esc(s.mine)}</p></div>`:''}
  <div class="th-card2"><h4>✅ One way to solve it</h4>${steps(p.way)}</div>
  <div class="th-card2 ask"><h4>🤔 Is there another way?</h4><p>${p.ask||'Could you draw it, count it, or do the steps in a different order?'}</p>
  <textarea id="th-other" class="th-ta" rows="3" placeholder="Another way could be…">${esc(s.other||'')}</textarea>
